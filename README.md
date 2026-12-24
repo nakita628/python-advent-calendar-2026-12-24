@@ -3,6 +3,8 @@
 画面（React）と API（Python）からなる Todo アプリ。1 つのサーバーが、1 つのポートで両方を配信する。
 画面が API を呼ぶコードは、API が書き出す OpenAPI 文書からすべて生成する。
 
+![Todo を追加し、完了にし、詳細を開き、削除するところ](demo.gif)
+
 | ディレクトリ | 内容 |
 | --- | --- |
 | `apps/todo-takibiapi` | [TakibiAPI](https://github.com/nakita628/takibiapi) と zopy の API。ビルドした画面も配信する |
@@ -18,6 +20,10 @@ pnpm db                          # todo.db にテーブルを作る
 pnpm build                       # 画面を apps/frontend/dist にビルド
 uv run python -m todo_takibiapi  # http://127.0.0.1:8000 で画面と API を配信
 ```
+
+API は http://127.0.0.1:8000/api/ui の Swagger UI（[takibi-swagger-ui](https://github.com/nakita628/takibiapi/tree/main/packages/takibi-swagger-ui)）から試せる。
+
+![Swagger UI から Todo を作成し、一覧を取得するところ](swagger.gif)
 
 画面を書きかえながら動かすときは、API と Vite を並べて起動する。`/api` は Vite が API に中継する。
 
@@ -60,11 +66,11 @@ handlers → usecases → services → infra → db
 
 | 層 | 役割 |
 | --- | --- |
-| `routes` | 契約。操作と、リクエスト・レスポンスの形 |
+| `routes` | 契約。スキーマと操作だけを、hono-takibi が生成する `routes` と同じ形で 1 ファイルに書く |
 | `handlers` | HTTP とユースケースの橋渡し。返す JSON は、それぞれのハンドラに書く |
 | `usecases` | 1 操作につき 1 関数。失敗は例外ではなく [returns](https://returns.readthedocs.io/) の `Result` で返す |
 | `services` | 1 関数につき 1 つの SQL（[SQLAlchemy](https://www.sqlalchemy.org/)） |
-| `infra` / `db` | DB への接続（プロセスに 1 つだけの `db`）と、生成したモデル |
+| `infra` / `db` | DB への接続（プロセスに 1 つだけの `db`）と、生成したモデル、ブランド型（`TodoId` / `TodoTitle`） |
 | `errors` / `constants` | 起こりうる失敗と、固定値 |
 
 `__init__.py` は参考リポジトリの `index.ts` に当たる。各層のものは中身をまとめて公開し、ほかの層はそこから import する。

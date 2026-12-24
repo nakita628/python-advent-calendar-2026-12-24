@@ -2,6 +2,9 @@
 
 成功を先に返し、残った失敗を `match` で受ける。受け漏れた失敗があると型エラーになる。
 エラーは RFC 9457 の Problem Details（`application/problem+json`）で返す。
+
+`c.json` は dict を契約のスキーマで確かめてから送るが、型の宣言は dict を認めていない。その 1 点だけ
+型検査を外している。
 """
 
 import logging
@@ -12,9 +15,6 @@ from zopy_takibiapi import Context
 from todo_takibiapi import usecases
 from todo_takibiapi.errors import DatabaseError, NotFoundError
 from todo_takibiapi.routes import (
-    NotFoundProblem,
-    ServiceUnavailableProblem,
-    Todo,
     deleteTodosTodoIdRoute,
     getTodosRoute,
     getTodosTodoIdRoute,
@@ -29,14 +29,14 @@ async def getTodosRouteHandler(c: Context[getTodosRoute]):
     result = await usecases.read_todos()
     if is_successful(result):
         return c.json(
-            [
-                Todo(
-                    id=todo.id,
-                    title=todo.title,
-                    completed=todo.completed,
-                    createdAt=todo.created_at,
-                    updatedAt=todo.updated_at,
-                )
+            [  # pyright: ignore[reportArgumentType]
+                {
+                    "id": todo.id,
+                    "title": todo.title,
+                    "completed": todo.completed,
+                    "createdAt": todo.created_at,
+                    "updatedAt": todo.updated_at,
+                }
                 for todo in result.unwrap()
             ],
             200,
@@ -45,13 +45,13 @@ async def getTodosRouteHandler(c: Context[getTodosRoute]):
         case DatabaseError() as error:
             log.error("データベースエラー", exc_info=error.cause)
             return c.json(
-                ServiceUnavailableProblem(
-                    type="/problems/service-unavailable",
-                    title="サービス利用不可",
-                    status=503,
-                    detail="サービスが一時的に利用できません。時間をおいて再試行してください。",
-                    instance=c.req.path,
-                ),
+                {  # pyright: ignore[reportArgumentType]
+                    "type": "/problems/service-unavailable",
+                    "title": "サービス利用不可",
+                    "status": 503,
+                    "detail": "サービスが一時的に利用できません。時間をおいて再試行してください。",
+                    "instance": c.req.path,
+                },
                 503,
                 {"content-type": "application/problem+json"},
             )
@@ -63,26 +63,26 @@ async def postTodosRouteHandler(c: Context[postTodosRoute]):
     if is_successful(result):
         todo = result.unwrap()
         return c.json(
-            Todo(
-                id=todo.id,
-                title=todo.title,
-                completed=todo.completed,
-                createdAt=todo.created_at,
-                updatedAt=todo.updated_at,
-            ),
+            {  # pyright: ignore[reportArgumentType]
+                "id": todo.id,
+                "title": todo.title,
+                "completed": todo.completed,
+                "createdAt": todo.created_at,
+                "updatedAt": todo.updated_at,
+            },
             201,
         )
     match result.failure():
         case DatabaseError() as error:
             log.error("データベースエラー", exc_info=error.cause)
             return c.json(
-                ServiceUnavailableProblem(
-                    type="/problems/service-unavailable",
-                    title="サービス利用不可",
-                    status=503,
-                    detail="サービスが一時的に利用できません。時間をおいて再試行してください。",
-                    instance=c.req.path,
-                ),
+                {  # pyright: ignore[reportArgumentType]
+                    "type": "/problems/service-unavailable",
+                    "title": "サービス利用不可",
+                    "status": 503,
+                    "detail": "サービスが一時的に利用できません。時間をおいて再試行してください。",
+                    "instance": c.req.path,
+                },
                 503,
                 {"content-type": "application/problem+json"},
             )
@@ -94,38 +94,38 @@ async def getTodosTodoIdRouteHandler(c: Context[getTodosTodoIdRoute]):
     if is_successful(result):
         todo = result.unwrap()
         return c.json(
-            Todo(
-                id=todo.id,
-                title=todo.title,
-                completed=todo.completed,
-                createdAt=todo.created_at,
-                updatedAt=todo.updated_at,
-            ),
+            {  # pyright: ignore[reportArgumentType]
+                "id": todo.id,
+                "title": todo.title,
+                "completed": todo.completed,
+                "createdAt": todo.created_at,
+                "updatedAt": todo.updated_at,
+            },
             200,
         )
     match result.failure():
         case NotFoundError() as error:
             return c.json(
-                NotFoundProblem(
-                    type="/problems/not-found",
-                    title="見つかりません",
-                    status=404,
-                    detail=error.message,
-                    instance=c.req.path,
-                ),
+                {  # pyright: ignore[reportArgumentType]
+                    "type": "/problems/not-found",
+                    "title": "見つかりません",
+                    "status": 404,
+                    "detail": error.message,
+                    "instance": c.req.path,
+                },
                 404,
                 {"content-type": "application/problem+json"},
             )
         case DatabaseError() as error:
             log.error("データベースエラー", exc_info=error.cause)
             return c.json(
-                ServiceUnavailableProblem(
-                    type="/problems/service-unavailable",
-                    title="サービス利用不可",
-                    status=503,
-                    detail="サービスが一時的に利用できません。時間をおいて再試行してください。",
-                    instance=c.req.path,
-                ),
+                {  # pyright: ignore[reportArgumentType]
+                    "type": "/problems/service-unavailable",
+                    "title": "サービス利用不可",
+                    "status": 503,
+                    "detail": "サービスが一時的に利用できません。時間をおいて再試行してください。",
+                    "instance": c.req.path,
+                },
                 503,
                 {"content-type": "application/problem+json"},
             )
@@ -140,38 +140,38 @@ async def patchTodosTodoIdRouteHandler(c: Context[patchTodosTodoIdRoute]):
     if is_successful(result):
         todo = result.unwrap()
         return c.json(
-            Todo(
-                id=todo.id,
-                title=todo.title,
-                completed=todo.completed,
-                createdAt=todo.created_at,
-                updatedAt=todo.updated_at,
-            ),
+            {  # pyright: ignore[reportArgumentType]
+                "id": todo.id,
+                "title": todo.title,
+                "completed": todo.completed,
+                "createdAt": todo.created_at,
+                "updatedAt": todo.updated_at,
+            },
             200,
         )
     match result.failure():
         case NotFoundError() as error:
             return c.json(
-                NotFoundProblem(
-                    type="/problems/not-found",
-                    title="見つかりません",
-                    status=404,
-                    detail=error.message,
-                    instance=c.req.path,
-                ),
+                {  # pyright: ignore[reportArgumentType]
+                    "type": "/problems/not-found",
+                    "title": "見つかりません",
+                    "status": 404,
+                    "detail": error.message,
+                    "instance": c.req.path,
+                },
                 404,
                 {"content-type": "application/problem+json"},
             )
         case DatabaseError() as error:
             log.error("データベースエラー", exc_info=error.cause)
             return c.json(
-                ServiceUnavailableProblem(
-                    type="/problems/service-unavailable",
-                    title="サービス利用不可",
-                    status=503,
-                    detail="サービスが一時的に利用できません。時間をおいて再試行してください。",
-                    instance=c.req.path,
-                ),
+                {  # pyright: ignore[reportArgumentType]
+                    "type": "/problems/service-unavailable",
+                    "title": "サービス利用不可",
+                    "status": 503,
+                    "detail": "サービスが一時的に利用できません。時間をおいて再試行してください。",
+                    "instance": c.req.path,
+                },
                 503,
                 {"content-type": "application/problem+json"},
             )
@@ -185,26 +185,26 @@ async def deleteTodosTodoIdRouteHandler(c: Context[deleteTodosTodoIdRoute]):
     match result.failure():
         case NotFoundError() as error:
             return c.json(
-                NotFoundProblem(
-                    type="/problems/not-found",
-                    title="見つかりません",
-                    status=404,
-                    detail=error.message,
-                    instance=c.req.path,
-                ),
+                {  # pyright: ignore[reportArgumentType]
+                    "type": "/problems/not-found",
+                    "title": "見つかりません",
+                    "status": 404,
+                    "detail": error.message,
+                    "instance": c.req.path,
+                },
                 404,
                 {"content-type": "application/problem+json"},
             )
         case DatabaseError() as error:
             log.error("データベースエラー", exc_info=error.cause)
             return c.json(
-                ServiceUnavailableProblem(
-                    type="/problems/service-unavailable",
-                    title="サービス利用不可",
-                    status=503,
-                    detail="サービスが一時的に利用できません。時間をおいて再試行してください。",
-                    instance=c.req.path,
-                ),
+                {  # pyright: ignore[reportArgumentType]
+                    "type": "/problems/service-unavailable",
+                    "title": "サービス利用不可",
+                    "status": 503,
+                    "detail": "サービスが一時的に利用できません。時間をおいて再試行してください。",
+                    "instance": c.req.path,
+                },
                 503,
                 {"content-type": "application/problem+json"},
             )

@@ -6,7 +6,7 @@ from returns.result import Failure, Result, Success
 from sqlalchemy import delete, select, update
 from sqlalchemy.exc import SQLAlchemyError
 
-from todo_takibiapi.db import Todo, utc_now
+from todo_takibiapi.db import Todo, TodoId, TodoTitle, utc_now
 from todo_takibiapi.errors import DatabaseError
 from todo_takibiapi.infra import db
 
@@ -23,7 +23,7 @@ async def read_todos() -> Result[Sequence[Todo], DatabaseError]:
         return Failure(DatabaseError(cause=cause))
 
 
-async def read_todo(*, todo_id: str) -> Result[Todo | None, DatabaseError]:
+async def read_todo(*, todo_id: TodoId) -> Result[Todo | None, DatabaseError]:
     """1 件取得する。該当なしなら `None`。"""
     try:
         async with db() as session:
@@ -32,7 +32,7 @@ async def read_todo(*, todo_id: str) -> Result[Todo | None, DatabaseError]:
         return Failure(DatabaseError(cause=cause))
 
 
-async def create_todo(*, title: str) -> Result[Todo, DatabaseError]:
+async def create_todo(*, title: TodoTitle) -> Result[Todo, DatabaseError]:
     """1 件挿入し、作成された行を返す。作成日時と更新日時は同じ時刻になる。"""
     now = utc_now()
     todo = Todo(title=title, created_at=now, updated_at=now)
@@ -45,7 +45,7 @@ async def create_todo(*, title: str) -> Result[Todo, DatabaseError]:
 
 
 async def update_todo(
-    *, todo_id: str, title: str | None, completed: bool | None
+    *, todo_id: TodoId, title: TodoTitle | None, completed: bool | None
 ) -> Result[Todo | None, DatabaseError]:
     """渡された項目だけを更新し、更新後の行を返す。該当なしなら `None`。
 
@@ -67,13 +67,13 @@ async def update_todo(
         return Failure(DatabaseError(cause=cause))
 
 
-async def delete_todo(*, todo_id: str) -> Result[str | None, DatabaseError]:
+async def delete_todo(*, todo_id: TodoId) -> Result[TodoId | None, DatabaseError]:
     """1 件削除し、その ID を返す。該当なしなら `None`。"""
     try:
         async with db.begin() as session:
             deleted = await session.scalar(
                 delete(Todo).where(Todo.id == todo_id).returning(Todo.id)
             )
-            return Success(deleted)
+            return Success(None if deleted is None else TodoId(deleted))
     except SQLAlchemyError as cause:
         return Failure(DatabaseError(cause=cause))

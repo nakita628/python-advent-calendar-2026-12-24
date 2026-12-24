@@ -517,6 +517,18 @@ asyncio = [
 ]
 
 [[package]]
+name = "takibi-swagger-ui"
+version = "0.1.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "takibiapi" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/58/6f/4d931d9bbf43ace333b5ff82e2170d52d61868672f9223b816c322ad7821/takibi_swagger_ui-0.1.2.tar.gz", hash = "sha256:5f58e090de0c3d98b85b5981d32207af5f4c75a2165707e8dc45b8f3a4db7de6", size = 5080, upload-time = "2026-11-04T07:10:37.024Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/57/93/6fabf9f19bad31486a3fed162b9c82a4f6528b291129a853b63236fc6d5e/takibi_swagger_ui-0.1.2-py3-none-any.whl", hash = "sha256:c415506442cd7a4295201eea98b14111d625665ab6f75601ff52982a4e4716fa", size = 6026, upload-time = "2026-11-04T07:10:35.659Z" },
+]
+
+[[package]]
 name = "takibiapi"
 version = "0.2.0"
 source = { registry = "https://pypi.org/simple" }
@@ -539,6 +551,7 @@ dependencies = [
     { name = "granian" },
     { name = "returns" },
     { name = "sqlalchemy", extra = ["asyncio"] },
+    { name = "takibi-swagger-ui" },
     { name = "takibiapi" },
     { name = "zopy-takibiapi" },
 ]
@@ -550,6 +563,7 @@ requires-dist = [
     { name = "granian", specifier = ">=2.8.10" },
     { name = "returns", specifier = ">=0.30.0" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1.10" },
+    { name = "takibi-swagger-ui", specifier = ">=0.1.2" },
     { name = "takibiapi", specifier = ">=0.2.0,<0.3" },
     { name = "zopy-takibiapi", specifier = ">=0.3.0" },
 ]

@@ -74,7 +74,7 @@ known-first-party = ["todo_takibiapi"]
 [tool.ruff.lint.per-file-ignores]
 # 操作とハンドラの名前は TakibiAPI（と Hono）の流儀: getTodosRoute と getTodosRouteHandler
 # スキーマの属性は JSON の項目そのもの: createdAt
-"apps/todo-takibiapi/src/todo_takibiapi/routes/todos.py" = ["N801", "N815"]
+"apps/todo-takibiapi/src/todo_takibiapi/routes/__init__.py" = ["N801", "N815"]
 "apps/todo-takibiapi/src/todo_takibiapi/handlers/todos.py" = ["N802"]
 # 標準出力に文書を書くコマンド
 "apps/todo-takibiapi/src/todo_takibiapi/openapi.py" = ["T201"]

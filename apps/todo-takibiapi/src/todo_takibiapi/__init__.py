@@ -9,6 +9,7 @@ from mimetypes import MimeTypes
 from pathlib import Path
 from typing import Any, Final
 
+from takibi_swagger_ui import swaggerUI
 from zopy_takibiapi import Context, Next, Response, TakibiAPI
 
 from todo_takibiapi.constants import API_PREFIX
@@ -20,9 +21,6 @@ from todo_takibiapi.handlers import (
     postTodosRouteHandler,
 )
 from todo_takibiapi.routes import (
-    FieldError,
-    InternalServerProblem,
-    ValidationProblem,
     deleteTodosTodoIdRoute,
     getTodosRoute,
     getTodosTodoIdRoute,
@@ -44,18 +42,18 @@ async def _(c: Context[Any], next: Next) -> Response:
     if res.status != 422:
         return res
     return c.json(
-        ValidationProblem(
-            type="/problems/validation-failed",
-            title="検証に失敗しました",
-            status=422,
-            detail="リクエストの検証に失敗しました。"
+        {
+            "type": "/problems/validation-failed",
+            "title": "検証に失敗しました",
+            "status": 422,
+            "detail": "リクエストの検証に失敗しました。"
             "問題のあった項目は `errors` を参照してください。",
-            instance=c.req.path,
-            errors=[
-                FieldError(field=error["path"], message=error["message"])
+            "instance": c.req.path,
+            "errors": [
+                {"field": error["path"], "message": error["message"]}
                 for error in res.json()["errors"]
             ],
-        ),
+        },
         422,
         {"content-type": "application/problem+json"},
     )
@@ -64,13 +62,13 @@ async def _(c: Context[Any], next: Next) -> Response:
 # 想定外の例外。トレースバックは TakibiAPI がログに残している。
 api.onError(
     lambda c: c.json(
-        InternalServerProblem(
-            type="/problems/internal-server-error",
-            title="サーバー内部エラー",
-            status=500,
-            detail="予期しないエラーが発生しました。",
-            instance=c.req.path,
-        ),
+        {
+            "type": "/problems/internal-server-error",
+            "title": "サーバー内部エラー",
+            "status": 500,
+            "detail": "予期しないエラーが発生しました。",
+            "instance": c.req.path,
+        },
         500,
         {"content-type": "application/problem+json"},
     )
@@ -103,6 +101,10 @@ api.doc(
         "info": {"title": "Todo API", "version": "1.0.0"},
         "servers": [{"url": API_PREFIX}],
     },
+)
+api.use(
+    swaggerUI({"title": "Todo API", "url": f"{API_PREFIX}/openapi.json", "version": "5.36.0"}),
+    prefix="/ui",
 )
 
 app = TakibiAPI().route(API_PREFIX, api)

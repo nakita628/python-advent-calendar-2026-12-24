@@ -13,6 +13,7 @@ py_library(
         "@pypi//granian",
         "@pypi//returns",
         "@pypi//sqlalchemy",
+        "@pypi//takibi_swagger_ui",
         "@pypi//takibiapi",
         "@pypi//zopy_takibiapi",
     ],

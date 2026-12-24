@@ -9,6 +9,7 @@ dependencies = [
     "granian>=2.8.10",
     "returns>=0.30.0",
     "sqlalchemy[asyncio]>=2.1.10",
+    "takibi-swagger-ui>=0.1.2",
     "takibiapi>=0.2.0,<0.3",
     "zopy-takibiapi>=0.3.0",
 ]
