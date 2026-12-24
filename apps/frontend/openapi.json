@@ -1,0 +1,588 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Todo API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ],
+  "paths": {
+    "/todos": {
+      "get": {
+        "description": "Todo を一覧する（新しい順）。",
+        "tags": [
+          "todos"
+        ],
+        "operationId": "readTodos",
+        "responses": {
+          "200": {
+            "description": "Todo 一覧",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoList"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailableProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Todo を作成する。",
+        "tags": [
+          "todos"
+        ],
+        "operationId": "createTodo",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTodoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "作成された Todo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Todo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailableProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/todos/{todoId}": {
+      "get": {
+        "description": "Todo を 1 件取得する。存在しなければ 404。",
+        "tags": [
+          "todos"
+        ],
+        "operationId": "readTodo",
+        "parameters": [
+          {
+            "name": "todoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "cuid2",
+              "description": "Todo ID"
+            },
+            "description": "Todo ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Todo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Todo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailableProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "description": "Todo を部分更新する（タイトル / 完了フラグ）。存在しなければ 404。",
+        "tags": [
+          "todos"
+        ],
+        "operationId": "updateTodo",
+        "parameters": [
+          {
+            "name": "todoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "cuid2",
+              "description": "Todo ID"
+            },
+            "description": "Todo ID"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTodoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "更新された Todo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Todo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailableProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "description": "Todo を削除する。存在しなければ 404。",
+        "tags": [
+          "todos"
+        ],
+        "operationId": "deleteTodo",
+        "parameters": [
+          {
+            "name": "todoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "cuid2",
+              "description": "Todo ID"
+            },
+            "description": "Todo ID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "削除した"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailableProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Todo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "cuid2",
+            "description": "Todo ID"
+          },
+          "title": {
+            "type": "string",
+            "description": "タイトル（やること）"
+          },
+          "completed": {
+            "type": "boolean",
+            "description": "完了フラグ"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "作成日時（ISO 8601）"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "最終更新日時（ISO 8601）"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "completed",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false,
+        "description": "Todo（ワイヤ表現）",
+        "example": {
+          "id": "kx9a2b3c4d5e6f7g8h9i0j1k",
+          "title": "牛乳を買う",
+          "completed": false,
+          "createdAt": "2026-07-18T00:00:00.000Z",
+          "updatedAt": "2026-07-18T00:00:00.000Z"
+        }
+      },
+      "TodoList": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Todo"
+        },
+        "description": "Todo 一覧（新しい順）"
+      },
+      "InternalServerProblem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "/problems/internal-server-error"
+          },
+          "title": {
+            "type": "string",
+            "const": "サーバー内部エラー"
+          },
+          "status": {
+            "type": "number",
+            "const": 500
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance"
+        ],
+        "additionalProperties": false,
+        "description": "想定外のサーバー障害"
+      },
+      "ServiceUnavailableProblem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "/problems/service-unavailable"
+          },
+          "title": {
+            "type": "string",
+            "const": "サービス利用不可"
+          },
+          "status": {
+            "type": "number",
+            "const": 503
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance"
+        ],
+        "additionalProperties": false,
+        "description": "DB へ到達できない"
+      },
+      "CreateTodoRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "タイトル（やること）"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false,
+        "description": "Todo 作成リクエスト",
+        "example": {
+          "title": "牛乳を買う"
+        }
+      },
+      "FieldError": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "項目のドット区切りパス"
+          },
+          "message": {
+            "type": "string",
+            "description": "エラーメッセージ"
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ],
+        "additionalProperties": false,
+        "description": "検証に失敗した項目 1 件",
+        "example": {
+          "field": "title",
+          "message": "タイトルは必須です"
+        }
+      },
+      "ValidationProblem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "/problems/validation-failed"
+          },
+          "title": {
+            "type": "string",
+            "const": "検証に失敗しました"
+          },
+          "status": {
+            "type": "number",
+            "const": 422
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance",
+          "errors"
+        ],
+        "additionalProperties": false,
+        "description": "リクエストの検証に失敗した"
+      },
+      "NotFoundProblem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "/problems/not-found"
+          },
+          "title": {
+            "type": "string",
+            "const": "見つかりません"
+          },
+          "status": {
+            "type": "number",
+            "const": 404
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance"
+        ],
+        "additionalProperties": false,
+        "description": "対象が存在しない"
+      },
+      "UpdateTodoRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "タイトル（やること）"
+          },
+          "completed": {
+            "type": "boolean",
+            "description": "完了フラグ"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Todo 部分更新リクエスト。渡した項目だけが変わる",
+        "example": {
+          "title": "オーツミルクを買う",
+          "completed": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+packages:
+  - apps/frontend
+
+# vite を import するプラグインにも Vite+ 本体を渡す。Vite が 2 つ動かず、型も食い違わない。
+overrides:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+
+allowBuilds:
+  esbuild: true
+  # エンジンは、`pnpm db` を初めて実行したときに prisma が取ってくる。
+  '@prisma/engines': false
+  prisma: false
+
+# 公開から 1 日たったものだけを入れる。hekireki と hono-takibi は自作なので待たない。
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - hekireki
+  - hono-takibi
+
+# ストアはコンテナ側に置く。マウント越しの読み書きは遅く、ESTALE で失敗することがある。
+storeDir: ~/.pnpm-store-native
+childConcurrency: 1

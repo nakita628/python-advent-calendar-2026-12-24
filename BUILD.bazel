@@ -1,0 +1,7 @@
+load("@npm//:defs.bzl", "npm_link_all_packages")
+
+# pnpm-lock.yaml のパッケージを bazel-bin/node_modules に置く。apps/frontend の依存はここを指す。
+npm_link_all_packages(name = "node_modules")
+
+# pytest の設定。`bazel test` も `uv run pytest` と同じものを読む。
+exports_files(["pyproject.toml"])

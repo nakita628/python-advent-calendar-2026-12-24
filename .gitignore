@@ -1,0 +1,24 @@
+# 秘密の値と DB
+.env
+*.db
+*.db-shm
+*.db-wal
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.import_linter_cache/
+
+# JavaScript
+node_modules/
+dist/
+.tanstack/
+
+# Playwright
+test-results/
+
+# Bazel。MODULE.bazel.lock はコミットする
+/bazel-*
+/user.bazelrc

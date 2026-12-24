@@ -1,0 +1,4 @@
+# uv と pnpm が入れたもの。Bazel は同じロックファイルから自分で用意するので、読ませない。
+.venv
+node_modules
+apps/frontend/node_modules

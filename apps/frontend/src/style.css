@@ -1,0 +1,33 @@
+/*
+ * StyleX は要素に付けたクラスで見た目を決めるので、ブラウザ既定の余白などを消す規則だけをここに置く。
+ *
+ * レイヤー `reset` は StyleX のレイヤーより前に並ぶ（vite.config.ts）ので、StyleX の指定が必ず勝つ。
+ * ビルドでは、StyleX が集めた CSS がこのファイルに足される。
+ */
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  body,
+  h1,
+  p,
+  ul,
+  dl,
+  dd {
+    margin: 0;
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  button,
+  input {
+    font: inherit;
+    color: inherit;
+  }
+}

@@ -1,0 +1,11 @@
+# 失敗したテストのログだけを出す。
+test --test_output=errors
+
+# PATH を固定し、マシンが違ってもキャッシュが効くようにする。
+build --incompatible_strict_action_env
+
+# MODULE.bazel.lock はコミットし、ロックファイルの変更に合わせて更新する。
+common --lockfile_mode=update
+
+# マシンごとの設定（--jobs やメモリの上限）。git には入れない。
+try-import %workspace%/user.bazelrc

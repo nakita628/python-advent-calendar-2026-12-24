@@ -1,0 +1,21 @@
+load("//tools/pytest:defs.bzl", "pytest_test")
+
+# 1 ファイルにつき 1 ターゲット（:test_todos など）。並んで走り、どこが壊れたかが名前でわかる。
+[
+    pytest_test(
+        name = file.removesuffix(".py"),
+        size = "small",
+        srcs = [
+            "conftest.py",
+            file,
+        ],
+        data = ["//apps/frontend:openapi.json"],
+        deps = [
+            "//apps/todo-takibiapi:lib",
+            "@pypi//httpx",
+            "@pypi//sqlalchemy",
+            "@pypi//zopy_takibiapi",
+        ],
+    )
+    for file in glob(["test_*.py"])
+]

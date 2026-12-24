@@ -1,0 +1,54 @@
+"""画面（React）と API（TakibiAPI）からなる Todo アプリ。
+
+依存の一覧は、ここには持たない。Python は uv.lock を rules_python が、npm は pnpm-lock.yaml を
+rules_js が直接読むので、`uv sync` と `pnpm install` が入れるものを Bazel も使う。
+"""
+
+module(name = "python_advent_calendar_2026_12_24")
+
+bazel_dep(name = "rules_python", version = "2.5.2")
+bazel_dep(name = "aspect_rules_js", version = "3.6.1")
+bazel_dep(name = "bazel_lib", version = "3.7.0")
+bazel_dep(name = "rules_nodejs", version = "6.7.7")
+
+# ---------------------------------------------------------------- Python
+
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.14",
+)
+
+# uv で動かすときと同じく、__init__.py があるディレクトリだけをパッケージとする。
+rules_python_config = use_extension("@rules_python//python/extensions:config.bzl", "config")
+rules_python_config.explicit_init_py(default = True)
+
+pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")
+pip.parse(
+    # BUILD が使う名前は `@pypi`。rules_python がこのハブを指す別名として用意する。
+    hub_name = "pypi_uv",
+    python_version = "3.14",
+    uv_lock = "//:uv.lock",
+)
+use_repo(pip, "pypi")
+
+# ---------------------------------------------------------------- JavaScript
+
+node = use_extension("@rules_nodejs//nodejs:extensions.bzl", "node", dev_dependency = True)
+node.toolchain(node_version = "24.16.0")
+
+npm = use_extension("@aspect_rules_js//npm:extensions.bzl", "npm", dev_dependency = True)
+npm.npm_translate_lock(
+    name = "npm",
+    data = [
+        "//:package.json",
+        "//:pnpm-workspace.yaml",
+        "//apps/frontend:package.json",
+    ],
+    pnpm_lock = "//:pnpm-lock.yaml",
+    # React のライブラリの型定義は、依存として宣言せずに @types/react を使う。pnpm なら見つかる
+    # 場所（ルートの node_modules）に、Bazel でも置く。無いと型が any になり、検査が甘くなる。
+    public_hoist_packages = {"@types/react": [""]},
+    verify_node_modules_ignored = "//:.bazelignore",
+)
+use_repo(npm, "npm")

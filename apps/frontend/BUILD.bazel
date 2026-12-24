@@ -1,0 +1,118 @@
+load("@aspect_rules_js//js:defs.bzl", "js_library")
+load("@bazel_lib//lib:copy_file.bzl", "copy_file")
+load("@bazel_lib//lib:copy_to_directory.bzl", "copy_to_directory")
+load("@bazel_lib//lib:write_source_files.bzl", "write_source_files")
+load("@npm//:defs.bzl", "npm_link_all_packages")
+load("@npm//apps/frontend:hono-takibi/package_json.bzl", hono_takibi = "bin")
+load("@npm//apps/frontend:typescript/package_json.bzl", typescript = "bin")
+load("@npm//apps/frontend:vite-plus/package_json.bzl", vite_plus = "bin")
+
+npm_link_all_packages(name = "node_modules")
+
+exports_files([
+    "openapi.json",
+    "package.json",
+])
+
+js_library(
+    name = "srcs",
+    srcs = [
+        "index.html",
+        "package.json",
+        "tsconfig.json",
+        "vite.config.ts",
+    ] + glob([
+        "public/**",
+        "src/**",
+    ]),
+)
+
+# `vp build` が画面を dist/ に書き出し、//apps/todo-takibiapi がそれを配信する。
+#
+# Vite はファイルを実体のパスで扱うので、実体が外にあるサンドボックスの中ではビルドできない。
+# かわりに、上のファイルだけを写したディレクトリの中でビルドし、ほかのファイルを読ませない。
+copy_to_directory(
+    name = "app",
+    srcs = [":srcs"],
+)
+
+vite_plus.vp(
+    name = "build",
+    srcs = [
+        ":app",
+        ":node_modules",
+    ],
+    args = [
+        "build",
+        "--outDir=../dist",
+    ],
+    chdir = package_name() + "/app",
+    out_dirs = ["dist"],
+    tags = ["no-sandbox"],
+    visibility = ["//apps/todo-takibiapi:__pkg__"],
+)
+
+# tsconfig.json が含むものすべて（画面、e2e テスト、設定ファイル）の型検査。
+typescript.tsc_test(
+    name = "typecheck",
+    size = "small",
+    args = [
+        "--noEmit",
+        "-p",
+        "tsconfig.json",
+    ],
+    chdir = package_name(),
+    data = [
+        "hono-takibi.config.ts",
+        "playwright.config.ts",
+        ":node_modules",
+        ":srcs",
+        "//:node_modules/@types/react",
+    ] + glob(["e2e/**/*.ts"]),
+)
+
+# ---------------------------------------------------------------- API から生成するもの
+#
+# Python の API → openapi.json → 型・クライアント・フック。`pnpm openapi` と同じことをする。
+# 生成したものはリポジトリに置き、API とずれると `bazel test` が落ちる。書き直すのは:
+#
+#   bazel run //apps/frontend:generated
+
+GENERATED = [
+    "src/api/app.ts",
+    "src/hooks/index.ts",
+    "src/lib/client.ts",
+    "src/lib/index.ts",
+]
+
+# リポジトリにあるファイルと名前が重ならないよう、generate/ の中で生成する。
+copy_file(
+    name = "generate_config",
+    src = "hono-takibi.config.ts",
+    out = "generate/hono-takibi.config.ts",
+)
+
+copy_file(
+    name = "generate_input",
+    src = "//apps/todo-takibiapi:openapi",
+    out = "generate/openapi.json",
+)
+
+hono_takibi.hono_takibi(
+    name = "generate",
+    srcs = [
+        ":generate_config",
+        ":generate_input",
+        ":node_modules",
+    ],
+    outs = ["generate/" + file for file in GENERATED],
+    chdir = package_name() + "/generate",
+)
+
+write_source_files(
+    name = "generated",
+    files = {"openapi.json": ":generate_input"} | {
+        file: "generate/" + file
+        for file in GENERATED
+    },
+)

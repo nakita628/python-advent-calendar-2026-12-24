@@ -1,0 +1,33 @@
+// テーブルの定義。`pnpm db` がここから todo.db にテーブルを作り、`pnpm hekireki` が SQLAlchemy の
+// モデルと ER 図を生成する。
+
+datasource db {
+  provider = "sqlite"
+}
+
+generator Hekireki-ER {
+  provider = "hekireki-er"
+  output   = "ER.png"
+}
+
+generator Hekireki-SQLAlchemy {
+  provider = "hekireki-sqlalchemy"
+  output   = "apps/todo-takibiapi/src/todo_takibiapi/db/models.py"
+}
+
+/// やること 1 件
+model Todo {
+  /// Todo ID（サーバーが発行する cuid2）
+  id        String   @id @default(cuid(2))
+  /// タイトル（やること）
+  title     String
+  /// 完了フラグ
+  completed Boolean  @default(false)
+  /// 作成日時
+  createdAt DateTime @default(now()) @map("created_at")
+  /// 最終更新日時
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([createdAt, id])
+  @@map("todos")
+}

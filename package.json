@@ -1,0 +1,25 @@
+{
+  "name": "python-advent-calendar-2026-12-24",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db": "prisma db push --url file:./todo.db",
+    "hekireki": "prisma generate",
+    "openapi": "uv run python -m todo_takibiapi.openapi > apps/frontend/openapi.json && pnpm --filter frontend takibi",
+    "dev": "pnpm --filter frontend dev",
+    "build": "pnpm --filter frontend build",
+    "check": "pnpm --filter frontend check",
+    "e2e": "pnpm --filter frontend e2e"
+  },
+  "devDependencies": {
+    "hekireki": "^0.65.0",
+    "prisma": "8.1.0-dev.9"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^11.7.0",
+      "onFail": "download"
+    }
+  }
+}

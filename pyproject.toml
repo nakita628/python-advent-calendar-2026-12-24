@@ -1,0 +1,146 @@
+# Python 側のワークスペース（uv）。ロックファイル（uv.lock）も仮想環境も 1 つ。
+#
+#   apps/todo-takibiapi   画面と API を 1 つのポートで配信する
+#   tests                 そのテスト
+[project]
+name = "python-advent-calendar-2026-12-24"
+version = "0.0.0"
+requires-python = ">=3.14"
+dependencies = ["todo-takibiapi"]
+
+[tool.uv]
+# アプリを束ねるだけで、これ自体は何も配布しない
+package = false
+
+[tool.uv.workspace]
+members = ["apps/todo-takibiapi"]
+
+[tool.uv.sources]
+todo-takibiapi = { workspace = true }
+
+[dependency-groups]
+dev = [
+    # pytest プラグインが `async def` のテストとフィクスチャを動かす（`pytest.mark.anyio`）
+    "anyio>=4.16",
+    # 起動した本物のサーバーを呼ぶ
+    "httpx>=0.29",
+    "import-linter>=2.18",
+    "pyright>=1.1.414",
+    "pytest>=9.2",
+    "ruff>=0.17",
+]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+# hekireki が schema.prisma から生成する
+extend-exclude = ["apps/*/src/*/db/models.py"]
+
+[tool.ruff.lint]
+select = [
+    "E",     # pycodestyle（エラー）
+    "W",     # pycodestyle（警告）
+    "F",     # pyflakes
+    "I",     # isort
+    "N",     # pep8-naming
+    "A",     # flake8-builtins
+    "UP",    # pyupgrade
+    "B",     # flake8-bugbear
+    "C4",    # flake8-comprehensions
+    "SIM",   # flake8-simplify
+    "PIE",   # flake8-pie
+    "PT",    # flake8-pytest-style
+    "PERF",  # perflint
+    "FURB",  # refurb
+    "PGH",   # 範囲の広すぎる noqa / type: ignore
+    "ISC",   # 文字列の暗黙の連結
+    "T20",   # print
+    "S",     # flake8-bandit（セキュリティ）
+    "ASYNC", # flake8-async
+    "DTZ",   # タイムゾーンのない日時
+    "RUF",   # ruff 独自
+]
+# 全角の括弧や記号を「紛らわしい文字」とみなす規則。日本語の文章では普通の文字
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.flake8-builtins]
+# ミドルウェアの引数。TakibiAPI（と Hono）は残りの処理を `next` と呼ぶ
+ignorelist = ["next"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["todo_takibiapi"]
+
+[tool.ruff.lint.per-file-ignores]
+# 操作とハンドラの名前は TakibiAPI（と Hono）の流儀: getTodosRoute と getTodosRouteHandler
+# スキーマの属性は JSON の項目そのもの: createdAt
+"apps/todo-takibiapi/src/todo_takibiapi/routes/todos.py" = ["N801", "N815"]
+"apps/todo-takibiapi/src/todo_takibiapi/handlers/todos.py" = ["N802"]
+# 標準出力に文書を書くコマンド
+"apps/todo-takibiapi/src/todo_takibiapi/openapi.py" = ["T201"]
+"tests/**" = ["S101"]
+
+# ---------------------------------------------------------------- import-linter
+# 層の境界。https://github.com/nakita628/zod-openapi-hono-todo が oxlint で守っているものと同じ
+[tool.importlinter]
+root_package = "todo_takibiapi"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "依存は上の層から下の層へ"
+type = "layers"
+containers = ["todo_takibiapi"]
+exhaustive = true
+# `python -m` で動かすもの。どの層からも使われない
+exhaustive_ignores = ["__main__", "openapi"]
+layers = [
+    "handlers",
+    "routes",
+    "usecases",
+    "services",
+    "infra",
+    "db",
+    "constants | errors",
+]
+
+[[tool.importlinter.contracts]]
+name = "ハンドラが呼ぶのはユースケースだけ"
+type = "forbidden"
+source_modules = ["*.handlers"]
+forbidden_modules = ["*.services", "*.infra", "*.db"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "ユースケースは DB につながない"
+type = "forbidden"
+source_modules = ["*.usecases"]
+forbidden_modules = ["*.infra"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "SQL を知るのは services より下だけ"
+type = "forbidden"
+source_modules = ["*.handlers", "*.routes", "*.usecases", "*.errors"]
+forbidden_modules = ["sqlalchemy"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "HTTP を知るのは routes より上だけ"
+type = "forbidden"
+source_modules = ["*.usecases", "*.services", "*.infra", "*.db", "*.errors"]
+forbidden_modules = ["takibiapi", "zopy", "zopy_takibiapi"]
+allow_indirect_imports = true
+
+# ---------------------------------------------------------------- pyright
+[tool.pyright]
+include = ["apps/todo-takibiapi", "tests", "tools"]
+exclude = ["**/__pycache__", "**/.venv", "**/node_modules", "bazel-*"]
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.14"
+typeCheckingMode = "strict"
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+addopts = ["--strict-markers", "--strict-config", "--import-mode=importlib"]
+testpaths = ["tests"]

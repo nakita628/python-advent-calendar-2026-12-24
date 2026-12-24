@@ -1,0 +1,18 @@
+[project]
+name = "todo-takibiapi"
+version = "0.0.0"
+description = "TakibiAPI の Todo アプリ。画面と API を 1 つのポートで配信する"
+requires-python = ">=3.14"
+dependencies = [
+    "aiosqlite>=0.22.1",
+    "cuid2>=3.1.0",
+    "granian>=2.8.10",
+    "returns>=0.30.0",
+    "sqlalchemy[asyncio]>=2.1.10",
+    "takibiapi>=0.2.0,<0.3",
+    "zopy-takibiapi>=0.3.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14"]
+build-backend = "uv_build"
