@@ -59,7 +59,7 @@ async def getTodosRouteHandler(c: Context[getTodosRoute]):
 
 async def postTodosRouteHandler(c: Context[postTodosRoute]):
     body = c.req.valid("json")
-    result = await usecases.create_todo(title=body.title)
+    result = await usecases.create_todo({"title": body.title})
     if is_successful(result):
         todo = result.unwrap()
         return c.json(
@@ -90,7 +90,7 @@ async def postTodosRouteHandler(c: Context[postTodosRoute]):
 
 async def getTodosTodoIdRouteHandler(c: Context[getTodosTodoIdRoute]):
     param = c.req.valid("param")
-    result = await usecases.read_todo(todo_id=param.todoId)
+    result = await usecases.read_todo({"todo_id": param.todoId})
     if is_successful(result):
         todo = result.unwrap()
         return c.json(
@@ -135,7 +135,7 @@ async def patchTodosTodoIdRouteHandler(c: Context[patchTodosTodoIdRoute]):
     param = c.req.valid("param")
     body = c.req.valid("json")
     result = await usecases.update_todo(
-        todo_id=param.todoId, title=body.title, completed=body.completed
+        {"todo_id": param.todoId, "title": body.title, "completed": body.completed}
     )
     if is_successful(result):
         todo = result.unwrap()
@@ -179,7 +179,7 @@ async def patchTodosTodoIdRouteHandler(c: Context[patchTodosTodoIdRoute]):
 
 async def deleteTodosTodoIdRouteHandler(c: Context[deleteTodosTodoIdRoute]):
     param = c.req.valid("param")
-    result = await usecases.delete_todo(todo_id=param.todoId)
+    result = await usecases.delete_todo({"todo_id": param.todoId})
     if is_successful(result):
         return c.body(status=204)
     match result.failure():

@@ -282,7 +282,7 @@ async def test_unexpected_exception(
     body: object,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    async def fail(**_: object) -> None:
+    async def fail(*_: object) -> None:
         raise RuntimeError("秘密の事情")
 
     monkeypatch.setattr(usecases, usecase, fail)

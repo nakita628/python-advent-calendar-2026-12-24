@@ -65,8 +65,9 @@ select = [
 ignore = ["RUF001", "RUF002", "RUF003"]
 
 [tool.ruff.lint.flake8-builtins]
-# ミドルウェアの引数。TakibiAPI（と Hono）は残りの処理を `next` と呼ぶ
-ignorelist = ["next"]
+# `next`: ミドルウェアの引数。TakibiAPI（と Hono）は残りの処理をこう呼ぶ
+# `input`: `usecases` と `services` の引数
+ignorelist = ["input", "next"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["todo_takibiapi"]

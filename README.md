@@ -73,6 +73,9 @@ handlers → usecases → services → infra → db
 | `infra` / `db` | DB への接続（プロセスに 1 つだけの `db`）と、生成したモデル、ブランド型（`TodoId` / `TodoTitle`） |
 | `errors` / `constants` | 起こりうる失敗と、固定値 |
 
+`usecases` と `services` の入力は、それぞれの層が関数のすぐ上に `XxxInput`（`TypedDict`）で定義する。呼ぶ側は dict を渡すだけで、
+上の層のスキーマを下の層が知ることはない。
+
 `__init__.py` は参考リポジトリの `index.ts` に当たる。各層のものは中身をまとめて公開し、ほかの層はそこから import する。
 いちばん上の `todo_takibiapi/__init__.py` がアプリを組み立て、検証エラーや 404、500 の応答もここに書く。
 
